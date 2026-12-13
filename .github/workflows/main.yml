@@ -4,8 +4,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:            # 允许在 Actions 页面手动点运行
-  # schedule:                   # 想每天定时跑，取消下面两行的注释（详见第 6 节）
-  #   - cron: "0 0 * * *"
+  schedule:                     # 每天定时刷课
+    - cron: "0 0 * * *"         # UTC 00:00 = 北京时间 08:00
 
 jobs:
   Start:
@@ -46,12 +46,16 @@ jobs:
           model=$TIKU_MODEL
           min_interval_seconds=5
           http_proxy=
+          check_llm_connection=true
           submit=true
           cover_rate=0.8
           delay=1.0
           true_list=正确,对,√,是
           false_list=错误,错,×,否,不对,不正确
           EOF
+          if [ -n "$NOTIFY_URL" ]; then
+            printf '\n[notification]\nprovider=Bark\nurl=%s\n' "$NOTIFY_URL" >> config.ini
+          fi
 
       - name: 6. 开始刷课
         env:
@@ -63,7 +67,7 @@ jobs:
           -u "$CHAOXING_USERNAME"
           -p "$CHAOXING_PASSWORD"
           -l "$CHAOXING_COURSE_LIST"
-          -s 1
+          -s 2
           -j 2
 
       - name: 7. 上传日志（失败也上传）
