@@ -479,7 +479,12 @@ class JobProcessor:
                 logger.debug("Queue worker stopped")
                 return
 
-            task.result = process_chapter(self.chaoxing, self.course, task.point, self.speed)
+            try:
+    task.result = process_chapter(self.chaoxing, self.course, task.point, self.speed)
+except BaseException as e:
+    logger.error(f"处理章节出错: {task.point['title']}: {type(e).__name__}: {e}")
+    logger.debug(traceback.format_exc())
+    task.result = ChapterResult.ERROR
 
             match task.result:
                 case ChapterResult.SUCCESS:
